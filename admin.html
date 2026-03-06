@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BS. Admin — Portfolio Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f0f0f;
+        --surface: #1a1a1a;
+        --surface-hover: #222;
+        --ink: #f5f5f4;
+        --ink-soft: #a8a29e;
+        --accent: #c8a96e;
+        --accent-hover: #d4b87e;
+        --border: #2a2a2a;
+        --radius: 10px;
+        --sidebar-w: 240px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "DM Sans", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
+
+      /* Login screen */
+      .login-wrap {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+
+      .login-card {
+        width: min(360px, 100%);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+      }
+
+      .login-logo {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.1em;
+        margin-bottom: 0.5rem;
+      }
+
+      .login-sub {
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+        margin-bottom: 1.5rem;
+      }
+
+      .login-form .field {
+        margin-bottom: 1rem;
+      }
+
+      .login-form label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        margin-bottom: 0.35rem;
+      }
+
+      .login-form input {
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+
+      .login-form input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .login-error {
+        font-size: 0.82rem;
+        color: #f87171;
+        margin-top: 0.5rem;
+        display: none;
+      }
+
+      .login-error.show {
+        display: block;
+      }
+
+      .btn-login {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background: var(--accent);
+        color: #111;
+        font-weight: 600;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+        transition: background 0.2s;
+      }
+
+      .btn-login:hover {
+        background: var(--accent-hover);
+      }
+
+      /* Dashboard layout (after login) */
+      .admin-shell {
+        display: none;
+        min-height: 100vh;
+      }
+
+      .admin-shell.visible {
+        display: flex;
+      }
+
+      .sidebar {
+        width: var(--sidebar-w);
+        min-height: 100vh;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 1.25rem 0;
+        flex-shrink: 0;
+      }
+
+      .sidebar-logo {
+        padding: 0 1.25rem 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.08em;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+
+      .sidebar-nav a,
+      .sidebar-nav button {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 1.25rem;
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+        text-align: left;
+        width: 100%;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .sidebar-nav a:hover,
+      .sidebar-nav button:hover {
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      .sidebar-nav a.active {
+        background: rgba(200, 169, 110, 0.12);
+        color: var(--accent);
+      }
+
+      .sidebar-nav .external::after {
+        content: "↗";
+        font-size: 0.75rem;
+        opacity: 0.7;
+      }
+
+      .sidebar-nav .logout {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        color: #f87171;
+      }
+
+      .main-content {
+        flex: 1;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 1.5rem 2rem 3rem;
+      }
+
+      .page {
+        display: none;
+        max-width: 900px;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+      }
+
+      /* Stat cards */
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.1rem 1.25rem;
+      }
+
+      .stat-card .label {
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.25rem;
+      }
+
+      .stat-card .value {
+        font-size: 1.4rem;
+        font-weight: 600;
+      }
+
+      .stat-card .value.muted {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--ink-soft);
+      }
+
+      .btn-portfolio {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1rem;
+        background: var(--accent);
+        color: #111;
+        font-weight: 500;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+      }
+
+      .btn-portfolio:hover {
+        background: var(--accent-hover);
+      }
+
+      /* Tables */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 1.5rem;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+
+      th,
+      td {
+        padding: 0.7rem 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        background: var(--surface);
+        color: var(--ink-soft);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-size: 0.75rem;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .desc-cell {
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .btn-sm {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        margin-right: 0.35rem;
+      }
+
+      .btn-edit {
+        background: rgba(200, 169, 110, 0.2);
+        color: var(--accent);
+      }
+
+      .btn-edit:hover {
+        background: rgba(200, 169, 110, 0.35);
+      }
+
+      .btn-delete {
+        background: rgba(248, 113, 113, 0.15);
+        color: #f87171;
+      }
+
+      .btn-delete:hover {
+        background: rgba(248, 113, 113, 0.3);
+      }
+
+      /* Forms */
+      .form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .form-card h3 {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+        color: var(--ink-soft);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .field label {
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        padding: 0.55rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 0.9rem;
+      }
+
+      .field textarea {
+        min-height: 80px;
+        resize: vertical;
+      }
+
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .char-count {
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+        margin-top: 0.2rem;
+      }
+
+      .char-count.warn {
+        color: #fbbf24;
+      }
+
+      .char-count.err {
+        color: #f87171;
+      }
+
+      input[type="color"] {
+        height: 38px;
+        padding: 4px;
+        cursor: pointer;
+      }
+
+      input[type="range"] {
+        padding: 0;
+        accent-color: var(--accent);
+      }
+
+      .range-value {
+        font-size: 0.85rem;
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .toggle {
+        width: 44px;
+        height: 24px;
+        border-radius: 999px;
+        background: var(--border);
+        position: relative;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .toggle.on {
+        background: var(--accent);
+      }
+
+      .toggle::after {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        top: 3px;
+        left: 3px;
+        transition: transform 0.2s;
+      }
+
+      .toggle.on::after {
+        transform: translateX(20px);
+      }
+
+      .btn-save {
+        padding: 0.6rem 1.2rem;
+        background: var(--accent);
+        color: #111;
+        font-weight: 600;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+      }
+
+      .btn-save:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-save:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* Skills pills */
+      .skills-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .skill-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 0.7rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        font-size: 0.85rem;
+      }
+
+      .skill-pill .cat {
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+        text-transform: uppercase;
+      }
+
+      .skill-pill .btn-remove {
+        padding: 0 0.2rem;
+        color: #f87171;
+        font-size: 1rem;
+        line-height: 1;
+      }
+
+      .skill-pill .btn-remove:hover {
+        color: #fca5a5;
+      }
+
+      /* Testimonial cards */
+      .testimonial-cards {
+        display: grid;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .testimonial-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .testimonial-card .stars {
+        color: #e4ab3d;
+        font-size: 0.9rem;
+      }
+
+      .testimonial-card .quote {
+        font-size: 0.88rem;
+        color: var(--ink-soft);
+        margin: 0.35rem 0;
+        max-height: 2.6em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .testimonial-card .meta {
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+      }
+
+      /* Star rating input */
+      .star-input {
+        display: flex;
+        gap: 0.35rem;
+        margin-top: 0.25rem;
+      }
+
+      .star-input button {
+        font-size: 1.5rem;
+        color: var(--border);
+        padding: 0;
+        line-height: 1;
+      }
+
+      .star-input button.on,
+      .star-input button:hover {
+        color: #e4ab3d;
+      }
+
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        padding: 1.5rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+
+      .modal-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        max-width: 400px;
+        width: 100%;
+      }
+
+      .modal h3 {
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .modal p {
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+        margin-bottom: 1.25rem;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+      }
+
+      .modal-actions .btn-cancel {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        color: var(--ink-soft);
+      }
+
+      .modal-actions .btn-confirm-delete {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        background: #dc2626;
+        color: #fff;
+      }
+
+      .modal-actions .btn-confirm-delete:hover {
+        background: #b91c1c;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        right: 1.25rem;
+        bottom: 1.25rem;
+        padding: 0.75rem 1.1rem;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        z-index: 200;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.2s, transform 0.2s;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .toast.success {
+        background: #166534;
+        color: #dcfce7;
+      }
+
+      .toast.error {
+        background: #991b1b;
+        color: #fecaca;
+      }
+
+      /* Spinner */
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        margin-bottom: 1.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .admin-shell {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          min-height: auto;
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-nav {
+          flex-direction: row;
+          flex-wrap: wrap;
+          padding: 0 0.5rem;
+        }
+
+        .sidebar-nav a,
+        .sidebar-nav button {
+          padding: 0.5rem 0.75rem;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <!-- Login -->
+    <div class="login-wrap" id="loginWrap">
+      <div class="login-card">
+        <div class="login-logo">BS. Admin</div>
+        <div class="login-sub">Sign in to manage your portfolio</div>
+        <form class="login-form" id="loginForm">
+          <div class="field">
+            <label for="adminPassword">Password</label>
+            <input
+              type="password"
+              id="adminPassword"
+              placeholder="Enter admin password"
+              autocomplete="current-password"
+            />
+          </div>
+          <div class="login-error" id="loginError">Incorrect password.</div>
+          <button type="submit" class="btn-login">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="admin-shell" id="adminShell">
+      <aside class="sidebar">
+        <div class="sidebar-logo">BS. Admin</div>
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+          <a href="#" class="nav-link" data-page="projects">Projects</a>
+          <a href="#" class="nav-link" data-page="skills">Skills</a>
+          <a href="#" class="nav-link" data-page="testimonials">Testimonials</a>
+          <a href="#" class="nav-link" data-page="about">About & Bio</a>
+          <a href="#" class="nav-link" data-page="contact">Contact Info</a>
+          <a href="#" class="nav-link" data-page="messages">Contact Messages</a>
+          <a href="index.html" target="_blank" class="nav-link external">View Portfolio</a>
+          <button type="button" class="nav-link logout" id="logoutBtn">Logout</button>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <!-- Dashboard -->
+        <div class="page active" id="page-dashboard">
+          <h1 class="page-title">Dashboard</h1>
+          <a href="index.html" target="_blank" class="btn-portfolio">View Portfolio →</a>
+          <div class="stat-grid" id="dashboardStats">
+            <div class="stat-card">
+              <div class="label">Total Projects</div>
+              <div class="value" id="statProjects">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Total Skills</div>
+              <div class="value" id="statSkills">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Total Testimonials</div>
+              <div class="value" id="statTestimonials">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Availability</div>
+              <div class="value muted" id="statAvailability">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Projects -->
+        <div class="page" id="page-projects">
+          <h1 class="page-title">Projects</h1>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Featured</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="projectsTableBody">
+                <tr>
+                  <td colspan="5" class="empty-state">Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="form-card">
+            <h3 id="projectFormTitle">Add Project</h3>
+            <form id="projectForm">
+              <input type="hidden" id="projectId" />
+              <div class="form-grid">
+                <div class="field full">
+                  <label for="projectName">Project Name *</label>
+                  <input type="text" id="projectName" required maxlength="120" />
+                </div>
+                <div class="field">
+                  <label for="projectCategory">Category</label>
+                  <select id="projectCategory">
+                    <option value="Restaurant">Restaurant</option>
+                    <option value="Gym & Fitness">Gym & Fitness</option>
+                    <option value="E-Commerce">E-Commerce</option>
+                    <option value="Business">Business</option>
+                    <option value="Landing Page">Landing Page</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="projectUrl">Live URL</label>
+                  <input type="url" id="projectUrl" placeholder="https://..." />
+                </div>
+                <div class="field full">
+                  <label for="projectDesc">Description (max 150 chars)</label>
+                  <textarea id="projectDesc" maxlength="150" rows="2"></textarea>
+                  <span class="char-count" id="projectDescCount">0 / 150</span>
+                </div>
+                <div class="field">
+                  <label for="projectColor1">Card Color 1</label>
+                  <input type="color" id="projectColor1" value="#c8a96e" />
+                </div>
+                <div class="field">
+                  <label for="projectColor2">Card Color 2</label>
+                  <input type="color" id="projectColor2" value="#8b6914" />
+                </div>
+                <div class="field full">
+                  <label class="toggle-wrap">
+                    <span>Featured</span>
+                    <div class="toggle" id="projectFeaturedToggle"></div>
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="btn-save" id="projectSaveBtn">Save Project</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="page" id="page-skills">
+          <h1 class="page-title">Skills</h1>
+          <div id="skillsPillsWrap" class="skills-pills">
+            <span class="empty-state" style="display:inline-block; padding:1rem;">Loading…</span>
+          </div>
+          <div class="form-card">
+            <h3>Add Skill</h3>
+            <form id="skillForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="skillName">Skill Name *</label>
+                  <input type="text" id="skillName" required />
+                </div>
+                <div class="field">
+                  <label for="skillCategory">Category</label>
+                  <select id="skillCategory">
+                    <option value="Frontend">Frontend</option>
+                    <option value="Backend">Backend</option>
+                    <option value="CMS">CMS</option>
+                    <option value="Tools">Tools</option>
+                    <option value="Design">Design</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label>Level: <span class="range-value" id="skillLevelValue">50</span>%</label>
+                  <input type="range" id="skillLevel" min="0" max="100" value="50" />
+                </div>
+              </div>
+              <button type="submit" class="btn-save">Add Skill</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="page" id="page-testimonials">
+          <h1 class="page-title">Testimonials</h1>
+          <div id="testimonialsCardsWrap" class="testimonial-cards">
+            <div class="empty-state">Loading…</div>
+          </div>
+          <div class="form-card">
+            <h3 id="testimonialFormTitle">Add Testimonial</h3>
+            <form id="testimonialForm">
+              <input type="hidden" id="testimonialId" />
+              <div class="form-grid">
+                <div class="field">
+                  <label for="testClientName">Client Name *</label>
+                  <input type="text" id="testClientName" required />
+                </div>
+                <div class="field">
+                  <label for="testBusinessType">Business Type</label>
+                  <input type="text" id="testBusinessType" placeholder="e.g. Restaurant Owner" />
+                </div>
+                <div class="field full">
+                  <label for="testReview">Review *</label>
+                  <textarea id="testReview" required rows="3"></textarea>
+                </div>
+                <div class="field full">
+                  <label>Rating</label>
+                  <div class="star-input" id="testRatingStars">
+                    <button type="button" data-rating="1">★</button>
+                    <button type="button" data-rating="2">★</button>
+                    <button type="button" data-rating="3">★</button>
+                    <button type="button" data-rating="4">★</button>
+                    <button type="button" data-rating="5">★</button>
+                  </div>
+                  <input type="hidden" id="testRating" value="5" />
+                </div>
+              </div>
+              <button type="submit" class="btn-save" id="testimonialSaveBtn">Save Testimonial</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- About & Bio -->
+        <div class="page" id="page-about">
+          <h1 class="page-title">About & Bio</h1>
+          <div class="form-card">
+            <form id="aboutForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="aboutName">Full Name</label>
+                  <input type="text" id="aboutName" />
+                </div>
+                <div class="field">
+                  <label for="aboutTitle">Title / Role</label>
+                  <input type="text" id="aboutTitle" />
+                </div>
+                <div class="field full">
+                  <label for="aboutBio">Bio</label>
+                  <textarea id="aboutBio" rows="5"></textarea>
+                </div>
+                <div class="field">
+                  <label for="aboutExperience">Years of Experience</label>
+                  <input type="number" id="aboutExperience" min="0" />
+                </div>
+                <div class="field">
+                  <label for="aboutClients">Clients Count</label>
+                  <input type="number" id="aboutClients" min="0" />
+                </div>
+                <div class="field full">
+                  <label for="aboutTagline">Tagline</label>
+                  <input type="text" id="aboutTagline" />
+                </div>
+              </div>
+              <button type="submit" class="btn-save" id="aboutSaveBtn">Save Changes</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="page" id="page-contact">
+          <h1 class="page-title">Contact Info</h1>
+          <div class="form-card">
+            <form id="contactForm">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="contactEmail">Email</label>
+                  <input type="email" id="contactEmail" />
+                </div>
+                <div class="field">
+                  <label for="contactPhone">Phone</label>
+                  <input type="tel" id="contactPhone" />
+                </div>
+                <div class="field full">
+                  <label for="contactLocation">Location</label>
+                  <input type="text" id="contactLocation" />
+                </div>
+                <div class="field">
+                  <label for="contactWhatsApp">WhatsApp URL</label>
+                  <input type="url" id="contactWhatsApp" placeholder="https://wa.me/..." />
+                </div>
+                <div class="field">
+                  <label for="contactGitHub">GitHub URL</label>
+                  <input type="url" id="contactGitHub" />
+                </div>
+                <div class="field">
+                  <label for="contactLinkedIn">LinkedIn URL</label>
+                  <input type="url" id="contactLinkedIn" />
+                </div>
+                <div class="field">
+                  <label for="contactInstagram">Instagram URL</label>
+                  <input type="url" id="contactInstagram" />
+                </div>
+                <div class="field full">
+                  <label class="toggle-wrap">
+                    <span>Available for Work</span>
+                    <div class="toggle" id="contactAvailableToggle"></div>
+                  </label>
+                  <input type="hidden" id="contactAvailable" value="true" />
+                </div>
+              </div>
+              <button type="submit" class="btn-save" id="contactSaveBtn">Save Changes</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Contact Messages -->
+        <div class="page" id="page-messages">
+          <h1 class="page-title">Contact Messages</h1>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Project Type</th>
+                  <th>Budget</th>
+                  <th>Message</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="messagesTableBody">
+                <tr>
+                  <td colspan="7" class="empty-state">Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Delete confirmation modal -->
+    <div class="modal-overlay" id="deleteModal">
+      <div class="modal">
+        <h3>Delete this item?</h3>
+        <p id="deleteModalText">This action cannot be undone.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="deleteModalCancel">Cancel</button>
+          <button type="button" class="btn-confirm-delete" id="deleteModalConfirm">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const SUPABASE_URL = "https://igrgetracshligfndunp.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_tbBFON1F_FlGWcCdAwyjgw_OqsUCyZc";
+      const ADMIN_PASSWORD = "binit2024";
+
+      const { createClient } = supabase;
+      const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      // Auth
+      function checkAuth() {
+        if (sessionStorage.getItem("admin_logged_in") === "true") {
+          document.getElementById("loginWrap").style.display = "none";
+          document.getElementById("adminShell").classList.add("visible");
+          initDashboard();
+        }
+      }
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("adminPassword");
+        const err = document.getElementById("loginError");
+        if (input.value === ADMIN_PASSWORD) {
+          sessionStorage.setItem("admin_logged_in", "true");
+          err.classList.remove("show");
+          document.getElementById("loginWrap").style.display = "none";
+          document.getElementById("adminShell").classList.add("visible");
+          initDashboard();
+        } else {
+          err.classList.add("show");
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.removeItem("admin_logged_in");
+        location.reload();
+      });
+
+      // Toast
+      function showToast(message, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.className = "toast " + type + " show";
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      }
+
+      // Modal
+      let deleteResolve = null;
+      document.getElementById("deleteModalCancel").addEventListener("click", () => {
+        document.getElementById("deleteModal").classList.remove("show");
+        if (deleteResolve) deleteResolve(false);
+      });
+      document.getElementById("deleteModalConfirm").addEventListener("click", () => {
+        document.getElementById("deleteModal").classList.remove("show");
+        if (deleteResolve) deleteResolve(true);
+      });
+
+      function confirmDelete(text) {
+        document.getElementById("deleteModalText").textContent = text || "This action cannot be undone.";
+        document.getElementById("deleteModal").classList.add("show");
+        return new Promise((resolve) => {
+          deleteResolve = resolve;
+        });
+      }
+
+      // Navigation
+      document.querySelectorAll(".nav-link[data-page]").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          if (link.classList.contains("external")) return;
+          e.preventDefault();
+          const page = link.getAttribute("data-page");
+          document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+          document.querySelectorAll(".nav-link[data-page]").forEach((l) => l.classList.remove("active"));
+          document.getElementById("page-" + page).classList.add("active");
+          link.classList.add("active");
+          if (page === "projects") loadProjects();
+          if (page === "skills") loadSkills();
+          if (page === "testimonials") loadTestimonials();
+          if (page === "about") loadAbout();
+          if (page === "contact") loadContact();
+          if (page === "messages") loadMessages();
+        });
+      });
+
+      // Dashboard stats
+      async function initDashboard() {
+        try {
+          const [p, s, t, c] = await Promise.all([
+            db.from("projects").select("*", { count: "exact", head: true }),
+            db.from("skills").select("*", { count: "exact", head: true }),
+            db.from("testimonials").select("*", { count: "exact", head: true }),
+            db.from("contact").select("available_for_work").eq("id", "main").single(),
+          ]);
+          document.getElementById("statProjects").textContent = p.count ?? "0";
+          document.getElementById("statSkills").textContent = s.count ?? "0";
+          document.getElementById("statTestimonials").textContent = t.count ?? "0";
+          const avail = c?.data?.available_for_work;
+          document.getElementById("statAvailability").textContent =
+            avail === true ? "Available" : avail === false ? "Not available" : "—";
+        } catch (_) {
+          document.getElementById("statProjects").textContent = "0";
+          document.getElementById("statSkills").textContent = "0";
+          document.getElementById("statTestimonials").textContent = "0";
+          document.getElementById("statAvailability").textContent = "—";
+        }
+      }
+
+      // Projects
+      let projectFeatured = false;
+      const projectFeaturedToggle = document.getElementById("projectFeaturedToggle");
+      projectFeaturedToggle.addEventListener("click", () => {
+        projectFeatured = !projectFeatured;
+        projectFeaturedToggle.classList.toggle("on", projectFeatured);
+      });
+
+      document.getElementById("projectDesc").addEventListener("input", () => {
+        const el = document.getElementById("projectDesc");
+        document.getElementById("projectDescCount").textContent = (el.value.length) + " / 150";
+      });
+
+      async function loadProjects() {
+        const tbody = document.getElementById("projectsTableBody");
+        tbody.innerHTML = "<tr><td colspan='5'>Loading…</td></tr>";
+        const { data, error } = await db.from("projects").select("*").order("created_at", { ascending: false });
+        if (error) {
+          tbody.innerHTML = "<tr><td colspan='5'>Error loading projects.</td></tr>";
+          return;
+        }
+        if (!data?.length) {
+          tbody.innerHTML = "<tr><td colspan='5' class='empty-state'>No items yet. Click Save below to add a project.</td></tr>";
+          return;
+        }
+        tbody.innerHTML = data
+          .map(
+            (row) =>
+              `<tr>
+                <td>${escapeHtml(row.name || "—")}</td>
+                <td>${escapeHtml(row.category || "—")}</td>
+                <td class="desc-cell">${escapeHtml((row.description || "").slice(0, 50))}${(row.description || "").length > 50 ? "…" : ""}</td>
+                <td>${row.featured ? "✓" : "✗"}</td>
+                <td>
+                  <button type="button" class="btn-sm btn-edit" data-edit-project='${escapeHtml(JSON.stringify(row))}'>Edit</button>
+                  <button type="button" class="btn-sm btn-delete" data-delete-project="${row.id}">Delete</button>
+                </td>
+              </tr>`
+          )
+          .join("");
+
+        tbody.querySelectorAll("[data-edit-project]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const row = JSON.parse(btn.getAttribute("data-edit-project"));
+            document.getElementById("projectId").value = row.id;
+            document.getElementById("projectName").value = row.name || "";
+            document.getElementById("projectCategory").value = row.category || "Other";
+            document.getElementById("projectUrl").value = row.url || "";
+            document.getElementById("projectDesc").value = row.description || "";
+            document.getElementById("projectColor1").value = row.color1 || "#c8a96e";
+            document.getElementById("projectColor2").value = row.color2 || "#8b6914";
+            projectFeatured = !!row.featured;
+            projectFeaturedToggle.classList.toggle("on", projectFeatured);
+            document.getElementById("projectFormTitle").textContent = "Edit Project";
+            document.getElementById("projectDescCount").textContent = (row.description || "").length + " / 150";
+          });
+        });
+        tbody.querySelectorAll("[data-delete-project]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-delete-project");
+            const ok = await confirmDelete("This project will be removed from the portfolio.");
+            if (!ok) return;
+            const { error } = await db.from("projects").delete().eq("id", id);
+            if (error) showToast("Failed to delete.", "error");
+            else {
+              showToast("Project deleted.");
+              loadProjects();
+            }
+          });
+        });
+      }
+
+      document.getElementById("projectForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("projectSaveBtn");
+        btn.disabled = true;
+        btn.innerHTML = "<span class='spinner'></span> Saving…";
+        const id = document.getElementById("projectId").value;
+        const payload = {
+          name: document.getElementById("projectName").value.trim(),
+          category: document.getElementById("projectCategory").value,
+          description: document.getElementById("projectDesc").value.trim().slice(0, 150),
+          url: document.getElementById("projectUrl").value.trim() || null,
+          color1: document.getElementById("projectColor1").value,
+          color2: document.getElementById("projectColor2").value,
+          featured: projectFeatured,
+        };
+        try {
+          if (id) {
+            const { error } = await db.from("projects").update(payload).eq("id", id);
+            if (error) throw error;
+            showToast("Project updated.");
+          } else {
+            const { error } = await db.from("projects").insert([payload]);
+            if (error) throw error;
+            showToast("Project added.");
+          }
+          document.getElementById("projectForm").reset();
+          document.getElementById("projectId").value = "";
+          document.getElementById("projectFormTitle").textContent = "Add Project";
+          projectFeatured = false;
+          projectFeaturedToggle.classList.remove("on");
+          document.getElementById("projectDescCount").textContent = "0 / 150";
+          loadProjects();
+        } catch (err) {
+          showToast(err.message || "Failed to save.", "error");
+        }
+        btn.disabled = false;
+        btn.textContent = "Save Project";
+      });
+
+      // Real-time projects
+      db.channel("projects-changes")
+        .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, () => {
+          if (document.getElementById("page-projects").classList.contains("active")) loadProjects();
+        })
+        .subscribe();
+
+      // Skills
+      document.getElementById("skillLevel").addEventListener("input", (e) => {
+        document.getElementById("skillLevelValue").textContent = e.target.value;
+      });
+
+      async function loadSkills() {
+        const wrap = document.getElementById("skillsPillsWrap");
+        wrap.innerHTML = "<span class='empty-state' style='display:inline-block; padding:1rem;'>Loading…</span>";
+        const { data, error } = await db.from("skills").select("*");
+        if (error) {
+          wrap.innerHTML = "<span class='empty-state'>Error loading skills.</span>";
+          return;
+        }
+        if (!data?.length) {
+          wrap.innerHTML = "<span class='empty-state'>No items yet. Add one below.</span>";
+          return;
+        }
+        const byCat = {};
+        data.forEach((s) => {
+          const c = s.category || "Other";
+          if (!byCat[c]) byCat[c] = [];
+          byCat[c].push(s);
+        });
+        wrap.innerHTML = Object.entries(byCat)
+          .map(([cat, list]) =>
+            list
+              .map(
+                (s) =>
+                  `<span class="skill-pill">
+                    <span class="cat">${escapeHtml(cat)}</span>
+                    <span>${escapeHtml(s.name)} (${s.level}%)</span>
+                    <button type="button" class="btn-remove" data-skill-id="${s.id}" aria-label="Remove">×</button>
+                  </span>`
+              )
+              .join("")
+          )
+          .join("");
+
+        wrap.querySelectorAll(".btn-remove").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const ok = await confirmDelete("Remove this skill?");
+            if (!ok) return;
+            const { error } = await db.from("skills").delete().eq("id", b.getAttribute("data-skill-id"));
+            if (error) showToast("Failed to delete.", "error");
+            else {
+              showToast("Skill removed.");
+              loadSkills();
+            }
+          });
+        });
+      }
+
+      document.getElementById("skillForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("skillName").value.trim();
+        const category = document.getElementById("skillCategory").value;
+        const level = parseInt(document.getElementById("skillLevel").value, 10) || 0;
+        const { error } = await db.from("skills").insert([{ name, category, level }]);
+        if (error) {
+          showToast(error.message || "Failed to add.", "error");
+          return;
+        }
+        showToast("Skill added.");
+        document.getElementById("skillForm").reset();
+        document.getElementById("skillLevel").value = 50;
+        document.getElementById("skillLevelValue").textContent = "50";
+        loadSkills();
+      });
+
+      // Testimonials
+      let testRating = 5;
+      document.querySelectorAll("#testRatingStars button").forEach((btn, i) => {
+        btn.addEventListener("click", () => {
+          testRating = parseInt(btn.getAttribute("data-rating"), 10);
+          document.getElementById("testRating").value = testRating;
+          document.querySelectorAll("#testRatingStars button").forEach((b, j) => {
+            b.classList.toggle("on", j < testRating);
+          });
+        });
+      });
+
+      async function loadTestimonials() {
+        const wrap = document.getElementById("testimonialsCardsWrap");
+        wrap.innerHTML = "<div class='empty-state'>Loading…</div>";
+        const { data, error } = await db.from("testimonials").select("*");
+        if (error) {
+          wrap.innerHTML = "<div class='empty-state'>Error loading testimonials.</div>";
+          return;
+        }
+        if (!data?.length) {
+          wrap.innerHTML = "<div class='empty-state'>No items yet. Add one below.</div>";
+          return;
+        }
+        wrap.innerHTML = data
+          .map(
+            (t) => {
+              const stars = "★".repeat(Number(t.rating) || 5) + "☆".repeat(5 - (Number(t.rating) || 5));
+              return `
+                <div class="testimonial-card">
+                  <div>
+                    <div class="stars">${stars}</div>
+                    <div class="quote">"${escapeHtml((t.review || "").slice(0, 80))}${(t.review || "").length > 80 ? "…" : ""}"</div>
+                    <div class="meta">${escapeHtml(t.client_name || "")} · ${escapeHtml(t.business_type || "")}</div>
+                  </div>
+                  <div>
+                    <button type="button" class="btn-sm btn-edit" data-edit-test='${escapeHtml(JSON.stringify(t))}'>Edit</button>
+                    <button type="button" class="btn-sm btn-delete" data-delete-test="${t.id}">Delete</button>
+                  </div>
+                </div>`;
+            }
+          )
+          .join("");
+
+        wrap.querySelectorAll("[data-edit-test]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const t = JSON.parse(btn.getAttribute("data-edit-test"));
+            document.getElementById("testimonialId").value = t.id;
+            document.getElementById("testClientName").value = t.client_name || "";
+            document.getElementById("testBusinessType").value = t.business_type || "";
+            document.getElementById("testReview").value = t.review || "";
+            testRating = Number(t.rating) || 5;
+            document.getElementById("testRating").value = testRating;
+            document.querySelectorAll("#testRatingStars button").forEach((b, j) => {
+              b.classList.toggle("on", j < testRating);
+            });
+            document.getElementById("testimonialFormTitle").textContent = "Edit Testimonial";
+          });
+        });
+        wrap.querySelectorAll("[data-delete-test]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const ok = await confirmDelete("Delete this testimonial?");
+            if (!ok) return;
+            const { error } = await db.from("testimonials").delete().eq("id", btn.getAttribute("data-delete-test"));
+            if (error) showToast("Failed to delete.", "error");
+            else {
+              showToast("Testimonial deleted.");
+              loadTestimonials();
+            }
+          });
+        });
+      }
+
+      document.getElementById("testimonialForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("testimonialSaveBtn");
+        btn.disabled = true;
+        const id = document.getElementById("testimonialId").value;
+        const payload = {
+          client_name: document.getElementById("testClientName").value.trim(),
+          business_type: document.getElementById("testBusinessType").value.trim(),
+          review: document.getElementById("testReview").value.trim(),
+          rating: testRating,
+        };
+        try {
+          if (id) {
+            await db.from("testimonials").update(payload).eq("id", id);
+            showToast("Testimonial updated.");
+          } else {
+            await db.from("testimonials").insert([payload]);
+            showToast("Testimonial added.");
+          }
+          document.getElementById("testimonialForm").reset();
+          document.getElementById("testimonialId").value = "";
+          document.getElementById("testimonialFormTitle").textContent = "Add Testimonial";
+          testRating = 5;
+          document.getElementById("testRating").value = 5;
+          document.querySelectorAll("#testRatingStars button").forEach((b, j) => {
+            b.classList.toggle("on", j < 5);
+          });
+          loadTestimonials();
+        } catch (err) {
+          showToast(err.message || "Failed to save.", "error");
+        }
+        btn.disabled = false;
+      });
+
+      // About
+      async function loadAbout() {
+        const { data } = await db.from("about").select("*").eq("id", "main").single();
+        if (data) {
+          document.getElementById("aboutName").value = data.full_name || "";
+          document.getElementById("aboutTitle").value = data.title || "";
+          document.getElementById("aboutBio").value = data.bio || "";
+          document.getElementById("aboutExperience").value = data.experience ?? "";
+          document.getElementById("aboutClients").value = data.clients ?? "";
+          document.getElementById("aboutTagline").value = data.tagline || "";
+        }
+      }
+
+      document.getElementById("aboutForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("aboutSaveBtn");
+        btn.disabled = true;
+        btn.innerHTML = "<span class='spinner'></span> Saving…";
+        const payload = {
+          id: "main",
+          full_name: document.getElementById("aboutName").value.trim(),
+          title: document.getElementById("aboutTitle").value.trim(),
+          bio: document.getElementById("aboutBio").value.trim(),
+          experience: parseInt(document.getElementById("aboutExperience").value, 10) || null,
+          clients: parseInt(document.getElementById("aboutClients").value, 10) || null,
+          tagline: document.getElementById("aboutTagline").value.trim(),
+        };
+        try {
+          await db.from("about").upsert(payload, { onConflict: "id" });
+          showToast("About & Bio saved.");
+        } catch (err) {
+          showToast(err.message || "Failed to save.", "error");
+        }
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      });
+
+      // Contact
+      let contactAvailable = true;
+      const contactToggle = document.getElementById("contactAvailableToggle");
+      contactToggle.addEventListener("click", () => {
+        contactAvailable = !contactAvailable;
+        contactToggle.classList.toggle("on", contactAvailable);
+        document.getElementById("contactAvailable").value = contactAvailable ? "true" : "false";
+      });
+
+      async function loadContact() {
+        const { data } = await db.from("contact").select("*").eq("id", "main").single();
+        if (data) {
+          document.getElementById("contactEmail").value = data.email || "";
+          document.getElementById("contactPhone").value = data.phone || "";
+          document.getElementById("contactLocation").value = data.location || "";
+          document.getElementById("contactWhatsApp").value = data.whatsapp_url || "";
+          document.getElementById("contactGitHub").value = data.github_url || "";
+          document.getElementById("contactLinkedIn").value = data.linkedin_url || "";
+          document.getElementById("contactInstagram").value = data.instagram_url || "";
+          contactAvailable = data.available_for_work !== false;
+          contactToggle.classList.toggle("on", contactAvailable);
+          document.getElementById("contactAvailable").value = contactAvailable ? "true" : "false";
+        }
+      }
+
+      document.getElementById("contactForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("contactSaveBtn");
+        btn.disabled = true;
+        btn.innerHTML = "<span class='spinner'></span> Saving…";
+        const payload = {
+          id: "main",
+          email: document.getElementById("contactEmail").value.trim(),
+          phone: document.getElementById("contactPhone").value.trim(),
+          location: document.getElementById("contactLocation").value.trim(),
+          whatsapp_url: document.getElementById("contactWhatsApp").value.trim() || null,
+          github_url: document.getElementById("contactGitHub").value.trim() || null,
+          linkedin_url: document.getElementById("contactLinkedIn").value.trim() || null,
+          instagram_url: document.getElementById("contactInstagram").value.trim() || null,
+          available_for_work: contactAvailable,
+        };
+        try {
+          await db.from("contact").upsert(payload, { onConflict: "id" });
+          showToast("Contact info saved.");
+        } catch (err) {
+          showToast(err.message || "Failed to save.", "error");
+        }
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      });
+
+      // Messages
+      async function loadMessages() {
+        const tbody = document.getElementById("messagesTableBody");
+        tbody.innerHTML = "<tr><td colspan='7'>Loading…</td></tr>";
+        const { data, error } = await db.from("contact_messages").select("*").order("created_at", { ascending: false });
+        if (error) {
+          tbody.innerHTML = "<tr><td colspan='7'>Error loading messages.</td></tr>";
+          return;
+        }
+        if (!data?.length) {
+          tbody.innerHTML = "<tr><td colspan='7' class='empty-state'>No messages yet.</td></tr>";
+          return;
+        }
+        tbody.innerHTML = data
+          .map(
+            (m) =>
+              `<tr>
+                <td>${formatDate(m.created_at)}</td>
+                <td>${escapeHtml(m.name || "—")}</td>
+                <td>${escapeHtml(m.email || "—")}</td>
+                <td>${escapeHtml(m.project_type || "—")}</td>
+                <td>${escapeHtml(m.budget || "—")}</td>
+                <td class="desc-cell">${escapeHtml((m.message || "").slice(0, 40))}${(m.message || "").length > 40 ? "…" : ""}</td>
+                <td><button type="button" class="btn-sm btn-delete" data-delete-msg="${m.id}">Delete</button></td>
+              </tr>`
+          )
+          .join("");
+
+        tbody.querySelectorAll("[data-delete-msg]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const ok = await confirmDelete("Delete this message?");
+            if (!ok) return;
+            const { error } = await db.from("contact_messages").delete().eq("id", btn.getAttribute("data-delete-msg"));
+            if (error) showToast("Failed to delete.", "error");
+            else {
+              showToast("Message deleted.");
+              loadMessages();
+            }
+          });
+        });
+      }
+
+      function escapeHtml(s) {
+        if (s == null) return "";
+        const div = document.createElement("div");
+        div.textContent = s;
+        return div.innerHTML;
+      }
+
+      function formatDate(v) {
+        if (!v) return "—";
+        const d = new Date(v);
+        return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      checkAuth();
+    </script>
+  </body>
+</html>
